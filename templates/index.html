@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Slow Movie Player</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+  </head>
+  <body>
+    <h1>Slow Movie Player</h1>
+    {% if videos %}
+      <ul class="videos">
+        {% for video in videos %}
+          <li class="video-row" data-video="{{ video }}">
+            <span class="name {% if video == current_video %}playing{% elif current_video %}dimmed{% endif %}"
+                  id="name-{{ loop.index }}">{{ video.rsplit('.', 1)[0] }}</span>
+            {% if video == current_video %}
+              <button type="button" class="row-action stop" onclick="stopVideo()">Stop</button>
+            {% else %}
+              <button type="button"
+                      class="row-action {% if current_video %}invisible{% endif %}"
+                      onclick="playVideo('{{ video }}')">Play</button>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">No videos found in the <code>assets/</code> folder. Add some (.mp4, .mov, .mkv, etc.) and reload.</p>
+    {% endif %}
+    <div class="playing">
+      <div class="status">
+        <span class="value"
+              id="status-text">{{ status | capitalize }}{% if current_video %} — {{ current_video.rsplit('.', 1)[0] }}{% endif %}</span>
+        {% if simulated %}<span class="badge">simulated</span>{% endif %}
+      </div>
+      <div class="controls">
+        <button type="button"
+                id="back-btn"
+                onclick="seekVideo('back')"
+                {% if not current_video %}disabled{% endif %}>« -2:30</button>
+        <span class="time" id="time-text">--:-- / --:--</span>
+        <button type="button"
+                id="forward-btn"
+                onclick="seekVideo('forward')"
+                {% if not current_video %}disabled{% endif %}>+2:30 »</button>
+      </div>
+    </div>
+    <div class="preview">
+      <img id="sim-preview"
+           src="{{ url_for('static', filename='sim_preview/current_frame.png') }}"
+           onerror="this.style.display='none'"
+           alt="Simulated preview of the current frame" />
+    </div>
+    {% if simulated %}
+      <script>window.DEV_RELOAD = true;</script>
+    {% endif %}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Video assets - large source files, not meant for version control.
+# The assets/ folder itself is still tracked.
+assets/*.mp4
+
+# Generated at runtime by the simulated display fallback.
+static/sim_preview/*.png
