@@ -106,3 +106,12 @@ path across Waveshare models — but on most panels a full refresh takes
 faster partial-refresh method (e.g. `displayPartial`, `display_Fast`,
 or similar — naming varies by model), swap it in inside `EinkDisplay.show()`
 for smoother-looking playback, at the cost of more ghosting over time.
+
+## TODO
+
+[ ] label case for the video on the pi
+[ ] show image preview regardless of whether eink is present
+[ ] longer time between refresh and between sample
+[ ] possible partial refresh support (if the library exposes it)
+[ ] add skip to minutes controls
+[ ] find minutes for key sequences in each film

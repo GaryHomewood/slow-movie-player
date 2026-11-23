@@ -37,14 +37,16 @@ VIDEO_EXTENSIONS = {".mp4", ".mov", ".mkv", ".avi", ".webm", ".m4v"}
 # consecutive extracted frames are. E.g. 0.5 means "grab a frame every
 # half second of the film." Smaller = smoother motion but more frames
 # to push through the pipe and onto the panel.
-SECONDS_BETWEEN_EXTRACTED_FRAMES = 0.125   # i.e. 8 frames/sec of source video
+# SECONDS_BETWEEN_EXTRACTED_FRAMES = 0.125   # i.e. 8 frames/sec of source video
+SECONDS_BETWEEN_EXTRACTED_FRAMES = 1
 
 # SECONDS_PER_DISPLAYED_FRAME: how long each frame is held on the eink
 # panel before moving to the next one. E-ink refresh is the real
 # bottleneck on most panels (often 1-3s+ per full refresh), so this is
 # a floor - the panel's own refresh time may end up being the longer of
 # the two.
-SECONDS_PER_DISPLAYED_FRAME = 4
+# SECONDS_PER_DISPLAYED_FRAME = 4
+SECONDS_PER_DISPLAYED_FRAME = 10
 
 # How far the forward/back buttons jump, in source-video seconds.
 SEEK_SECONDS = 150  # 2.5 minutes
@@ -70,9 +72,10 @@ EPD_MODULE = "epd7in5_V2"  # <-- CHANGE THIS to match your panel
 class EinkDisplay:
     """Thin wrapper around the Waveshare epd module.
 
-    Falls back to a no-op "simulated" mode (just logs + saves the last
-    frame to disk) if the waveshare_epd package or RPi.GPIO / spidev
-    aren't available - e.g. when developing off-device.
+    Always saves the last frame to disk for the web UI preview. Falls
+    back to a "simulated" mode (no hardware output) if the waveshare_epd
+    package or RPi.GPIO / spidev aren't available - e.g. when developing
+    off-device.
     """
 
     def __init__(self):
@@ -81,6 +84,12 @@ class EinkDisplay:
         self.height = 480
         self.simulated = False
         self._lock = threading.Lock()
+
+        # The last frame is always written here so the web UI can show a
+        # preview, whether or not real eink hardware is attached.
+        preview_dir = BASE_DIR / "static" / "sim_preview"
+        preview_dir.mkdir(parents=True, exist_ok=True)
+        self._preview_path = preview_dir / "current_frame.png"
 
         try:
             module = __import__("waveshare_epd", fromlist=[EPD_MODULE])
@@ -93,9 +102,6 @@ class EinkDisplay:
         except Exception as exc:  # ImportError, RuntimeError (no GPIO), etc.
             print(f"[eink] Falling back to simulated display ({exc!r}).")
             self.simulated = True
-            sim_dir = BASE_DIR / "static" / "sim_preview"
-            sim_dir.mkdir(parents=True, exist_ok=True)
-            self._sim_path = sim_dir / "current_frame.png"
 
     def prepare_frame(self, img: Image.Image) -> Image.Image:
         """Fit an in-memory frame to the panel, converting to the right mode."""
@@ -126,8 +132,8 @@ class EinkDisplay:
     def show(self, img: Image.Image):
         with self._lock:
             frame = self.prepare_frame(img)
+            frame.save(self._preview_path)
             if self.simulated:
-                frame.save(self._sim_path)
                 return
             self.epd.display(self.epd.getbuffer(frame))
 
