@@ -3,12 +3,10 @@
 Flask app: pick a video from the assets folder, stream its frames one
 at a time from ffmpeg, and loop them forever on a Waveshare e-ink display.
 
-Frames are NOT pre-extracted to disk. For a full-length film that would
-mean tens of thousands of image files and a long wait before playback
-even starts. Instead, a single ffmpeg process is kept running with its
-stdout piped to us; we read one raw frame at a time, hand it to PIL,
-display it, then read the next. When the film ends, ffmpeg exits and we
-simply start a fresh process to loop back to the beginning.
+Frames are NOT pre-extracted to disk. Instead, a single ffmpeg process is kept 
+running with its stdout piped to us; we read one raw frame at a time, hand it to
+PIL, display it, then read the next. When the film ends, ffmpeg exits and we
+start a fresh process to loop back to the beginning.
 
 Playback runs in a background thread so the web UI stays responsive
 while the display loops. Selecting a new video stops whatever is

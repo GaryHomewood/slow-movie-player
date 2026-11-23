@@ -90,7 +90,7 @@ li.video-row {
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
-  padding: 1.2rem 0.25rem;
+  padding: 0.75rem 0.25rem;
 }
 li.video-row .name {
   font-size: 0.95rem;
@@ -140,7 +140,7 @@ button.stop:hover { background: var(--danger); color: var(--bg); }
   padding: 1.5rem 0;
 }
 .preview {
-  margin-top: 2rem;
+  margin-top: 1rem;
   border: 1px solid var(--line);
   padding: 1rem;
   border-radius: 0.625rem;
