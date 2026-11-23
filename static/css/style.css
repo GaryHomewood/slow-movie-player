@@ -1,4 +1,7 @@
 :root {
+  font-family: Inter, sans-serif;
+  font-feature-settings: 'liga' 1, 'calt' 1; /* fix for Chrome */
+
   --bg: #0b0a0a;
   --panel: #131212;
   --line: #2a2a2a;
@@ -7,19 +10,19 @@
   --accent: #eaeaea;
   --danger: #e07a7a;
 }
+@supports (font-variation-settings: normal) {
+  :root { font-family: InterVariable, sans-serif; }
+}
 * { box-sizing: border-box; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
   max-width: 640px;
   margin: 0 auto;
   padding: 2rem 1.5rem 4rem;
 }
 h1 {
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
   text-transform: uppercase;
   color: var(--accent);
   margin: 0 0 1.5rem;
