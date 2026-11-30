@@ -47,6 +47,20 @@
                 onclick="seekVideo('forward')"
                 {% if not current_video %}disabled{% endif %}>+2:30 »</button>
       </div>
+      <form class="controls goto" id="goto-form" onsubmit="seekToMinutes(event)">
+        <label for="goto-minutes">Go to</label>
+        <input type="number"
+               id="goto-minutes"
+               min="0"
+               step="any"
+               inputmode="decimal"
+               required
+               {% if not current_video %}disabled{% endif %} />
+        <span class="unit">minutes</span>
+        <button type="submit"
+                id="goto-btn"
+                {% if not current_video %}disabled{% endif %}>Go</button>
+      </form>
     </div>
     <div class="preview">
       <img id="sim-preview"

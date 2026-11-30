@@ -14,12 +14,13 @@ currently looping and starts the new one.
 """
 
 import hashlib
+import math
 import re
 import subprocess
 import threading
 from pathlib import Path
 
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, jsonify, request
 from PIL import Image
 
 # --------------------------------------------------------------------------
@@ -310,14 +311,28 @@ class Player:
         with self._lock:
             if not self.current_video:
                 return False
-            new_time = max(self.current_time + delta_seconds, 0.0)
-            if self.duration:
-                # Leave a small margin so ffmpeg always has at least one
-                # frame left to decode after seeking near the very end.
-                max_time = max(self.duration - 1.0, 0.0)
-                new_time = min(new_time, max_time)
-            self._start_locked(self.current_video, new_time)
-            return True
+            return self._seek_to_locked(self.current_time + delta_seconds)
+
+    def seek_to(self, seconds: float) -> bool:
+        """Jump to an absolute position (in seconds) in the current video.
+
+        Clamped the same way as seek(). Returns False if nothing is
+        currently playing.
+        """
+        with self._lock:
+            if not self.current_video:
+                return False
+            return self._seek_to_locked(seconds)
+
+    def _seek_to_locked(self, seconds: float) -> bool:
+        new_time = max(seconds, 0.0)
+        if self.duration:
+            # Leave a small margin so ffmpeg always has at least one
+            # frame left to decode after seeking near the very end.
+            max_time = max(self.duration - 1.0, 0.0)
+            new_time = min(new_time, max_time)
+        self._start_locked(self.current_video, new_time)
+        return True
 
     def _start_locked(self, video_name: str, start_time: float):
         # Stop whatever's currently running first.
@@ -436,6 +451,21 @@ def seek(direction):
         return jsonify({"ok": False, "error": "Invalid seek direction"}), 400
 
     if not player.seek(delta):
+        return jsonify({"ok": False, "error": "No video is currently playing"}), 400
+    return jsonify({"ok": True, "current_time": player.current_time, "duration": player.duration})
+
+
+@app.route("/seek_to", methods=["POST"])
+def seek_to():
+    data = request.get_json(silent=True) or {}
+    try:
+        minutes = float(data.get("minutes"))
+    except (TypeError, ValueError):
+        return jsonify({"ok": False, "error": "Enter a number of minutes"}), 400
+    if not math.isfinite(minutes) or minutes < 0:
+        return jsonify({"ok": False, "error": "Minutes must be zero or more"}), 400
+
+    if not player.seek_to(minutes * 60):
         return jsonify({"ok": False, "error": "No video is currently playing"}), 400
     return jsonify({"ok": True, "current_time": player.current_time, "duration": player.duration})
 

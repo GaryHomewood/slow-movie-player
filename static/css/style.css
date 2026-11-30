@@ -81,6 +81,46 @@ p.sub {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+.controls.goto {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.controls.goto label,
+.controls.goto .unit {
+  color: var(--muted);
+}
+.controls.goto input {
+  /* 3 digits + horizontal padding + border (box-sizing is border-box) */
+  width: calc(3ch + 1.2rem + 2px);
+  text-align: center;
+  font-family: inherit;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* Hide the number input's spinner arrows (still keyboard-steppable). */
+.controls.goto input::-webkit-inner-spin-button,
+.controls.goto input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.controls.goto input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.controls.goto input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.controls.goto input:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 ul.videos {
   list-style: none;
   margin: 0 0 1.5em;
